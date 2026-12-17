@@ -23,7 +23,7 @@ func ConnectDB() {
 		log.Fatal("Failed to connect to database:", err)
 	}
 
-	err = database.AutoMigrate(&models.Event{})
+	err = database.AutoMigrate(&models.User{}, &models.Event{})
 	if err != nil {
 		log.Fatal("Failed to migrate database:", err)
 	}
