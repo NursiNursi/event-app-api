@@ -123,3 +123,34 @@ func LoginUser(context *gin.Context) {
 		},
 	})
 }
+
+func GetCurrentUser(context *gin.Context) {
+	// Retrieve user ID from context
+	userId, exists := context.Get("user_id")
+	if !exists {
+		context.JSON(http.StatusUnauthorized, gin.H{
+			"message": "User not authenticated",
+		})
+		return
+	}
+
+	var user models.User
+	userData := config.DB.Select("id, name, email").First(&user, userId)
+	if userData.Error != nil {
+		context.JSON(http.StatusInternalServerError, gin.H{
+			"message": "Could not retrieve user data",
+			"error":   userData.Error.Error(),
+		})
+		return
+	}
+
+	context.JSON(http.StatusOK, gin.H{
+		"message": "User data retrieved successfully",
+		"user":    gin.H{
+			"id":    user.ID,
+			"name":  user.Name,
+			"email": user.Email,
+			"events": user.Events,
+		},
+	})
+}
