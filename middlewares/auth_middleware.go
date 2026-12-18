@@ -25,7 +25,7 @@ func RequireAuth() gin.HandlerFunc {
 		})
 
 		if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
-			context.Set("user_id", int(claims["sub"].(float64)))
+			context.Set("userId", int(claims["sub"].(float64)))
 		} else {
 			context.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
 				"message": "Invalid token",

@@ -10,6 +10,8 @@ import (
 
 // Function Handlers
 func CreateEvent(context *gin.Context) {
+	userId, _ := context.Get("userId")
+
 	var event models.Event
 	err := context.ShouldBindJSON(&event)
 
@@ -22,7 +24,7 @@ func CreateEvent(context *gin.Context) {
 		return
 	}
 
-	event.UserId = 1
+	event.UserId = userId.(int)
 
 	config.DB.Create(&event)
 	context.JSON(http.StatusCreated,
@@ -61,6 +63,8 @@ func GetEventById(context *gin.Context) {
 }
 
 func UpdateEvent(context *gin.Context) {
+	userId, _ := context.Get("userId")
+
 	var event models.Event
 	paramsId := context.Param("id")
 
@@ -68,6 +72,13 @@ func UpdateEvent(context *gin.Context) {
 	if eventData != nil {
 		context.JSON(http.StatusNotFound, gin.H{
 			"error": "Event not found",
+		})
+		return
+	}
+
+	if event.UserId != userId.(int) {
+		context.JSON(http.StatusForbidden, gin.H{
+			"error": "You are not authorized to update this event",
 		})
 		return
 	}
@@ -92,6 +103,8 @@ func UpdateEvent(context *gin.Context) {
 }
 
 func DeleteEvent(context *gin.Context) {
+	userId, _ := context.Get("userId")
+
 	var event models.Event
 	paramsId := context.Param("id")
 
@@ -99,6 +112,13 @@ func DeleteEvent(context *gin.Context) {
 	if eventData != nil {
 		context.JSON(http.StatusNotFound, gin.H{
 			"error": "Event not found",
+		})
+		return
+	}
+
+	if event.UserId != userId.(int) {
+		context.JSON(http.StatusForbidden, gin.H{
+			"error": "You are not authorized to delete this event",
 		})
 		return
 	}

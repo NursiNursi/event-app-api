@@ -126,7 +126,7 @@ func LoginUser(context *gin.Context) {
 
 func GetCurrentUser(context *gin.Context) {
 	// Retrieve user ID from context
-	userId, exists := context.Get("user_id")
+	userId, exists := context.Get("userId")
 	if !exists {
 		context.JSON(http.StatusUnauthorized, gin.H{
 			"message": "User not authenticated",
